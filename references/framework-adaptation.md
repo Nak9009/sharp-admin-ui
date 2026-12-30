@@ -24,7 +24,7 @@ When applying this skill in a React or Vue project, inspect the target repositor
 | `<x-badge>` / `.fmp-status-badge` | `Badge` | `Badge` | Uppercase `10px` `tracking-[0.08em]` in Sharp |
 | `<x-toast />` (`Mary\Traits\Toast`) | `Sonner` (`toast.success` / `toast.error`) | `vue-sonner` | Top-right (`top-right`), 3–4s timeout |
 | `<livewire:admin.sidebar.global-search />` | `CommandDialog` (`⌘+K` / `Ctrl+K`) | `CommandDialog` (`⌘+K` / `Ctrl+K`) | Grouped results (Pages + Entities) |
-| `<x-icon name="o-..." />` | `lucide-react` (or `@heroicons/react/24/outline`) | `lucide-vue-next` (or `@heroicons/vue/24/outline`) | Prefer existing icon package in target repo |
+| `<x-icon name="o-..." />` | `lucide-react` (or `@heroicons/react/24/outline`) | `@lucide/vue` (standardized; `stroke-width: 1.75` in Sharp) | Never mix `@lucide/vue` and `lucide-vue-next` |
 | Chart.js (`mountFmpWidgetChart`) | `recharts` / `chart.js` (`react-chartjs-2`) | `unovis` / `chart.js` (`vue-chartjs`) | In Sharp mode: `tension: 0`, `borderRadius: 0`, `borderWidth: 1.25` |
 
 ---
@@ -238,7 +238,69 @@ defineProps<{ heading: string; subheading?: string }>()
 
 ---
 
-## 5. Adaptation Rules for React / Vue Projects
+## 5. Production Vue 3 (`shadcn-vue` + Reka UI) Patterns & Gotchas
+
+These rules reflect battle-tested fixes for `shadcn-vue` + TanStack Table + Reka UI under Sharp-Compact mode:
+
+### Unified CRUD Page Layout
+- Wrap every admin page in `ui-page-container ui-page-stack`.
+- Render `<Heading title="..." />` with action buttons in the default slot — **no subtitle descriptions** and **no `<StatsHeader>` KPI rows** above index tables.
+- Use `<DataTable :table="table">` with:
+  - `#toolbar` → `<DataTableToolbar>` (fused Search + `size-9` primary Filter Popover trigger + removable active filter chips).
+  - `#filters` inside `<DataTableToolbar>` → full-width `<Label for="...">` + `<NativeSelect id="...">` fields inside `.sharp-filter-fields`.
+  - `#bulk-actions` → docked selection strip (`bg-primary/5`) with batch actions (only prompt `useConfirm()` for destructive Delete, never for routine Approve/Pause/Save).
+  - Built-in 3-zone `DataTablePagination` footer (`Showing X–Y of Z` | fused `Per page` box | icon-only Prev/Next + numbered pager).
+
+### Flush Segmented View Toggles (List / Grid)
+Match `<DataTableToolbar>`'s `size-9` Filter button pixel-for-pixel (no `p-0.5` inner padding gap):
+```vue
+<div
+    class="inline-flex h-9 shrink-0 items-center overflow-hidden rounded-md border border-input bg-background"
+    role="group"
+    aria-label="View mode"
+>
+    <button
+        type="button"
+        class="inline-flex h-full w-9 items-center justify-center transition-colors"
+        :class="viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
+        @click="setViewMode('list')"
+    >
+        <List class="size-4" />
+    </button>
+    <button
+        type="button"
+        class="inline-flex h-full w-9 items-center justify-center border-l border-input transition-colors"
+        :class="viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
+        @click="setViewMode('grid')"
+    >
+        <LayoutGrid class="size-4" />
+    </button>
+</div>
+```
+
+### Required CSS & Reka UI Gotchas
+1. **Check-All Checkbox Squashing**: Reka UI renders `<Checkbox>` as `<button role="checkbox">`. Any `thead th button` reset **must** exclude checkboxes:
+   ```css
+   thead th button:not([role='checkbox']) {
+       height: auto;
+       margin: 0;
+   }
+   ```
+2. **Sortable Header Offset**: Reset legacy `-ml-3` on TanStack sortable header buttons (`margin: 0`) so column titles never collide with Sharp vertical table gridlines.
+3. **Full-Width `NativeSelect` in Filter Popovers**: `NativeSelect.vue` defaults its outer wrapper to `sm:w-fit`. Override inside `.sharp-filter-fields`:
+   ```css
+   .sharp-filter-fields [data-slot='native-select-wrapper'] {
+       width: 100%;
+   }
+   ```
+4. **Modal / Sheet Close Button Clearance**: `<DialogContent>` and `<SheetContent>` render a built-in close (`×`) button at `absolute top-4 right-4`. Always use `py-4 pl-5 pr-12` on `<DialogHeader>` and `<SheetHeader>` so right-aligned badges or dimension readouts never overlap the close button.
+5. **Sidebar & Empty `<NavFooter>`**: Guard `<NavFooter>` with `v-if="items.length > 0"` so an empty footer group does not create blank whitespace above the account switcher, and reset `[data-slot='sidebar-inset']` border-radius to `0` in Sharp mode.
+6. **Public Theme Isolation**: Never let admin Sharp overrides (`0px` radius, hairline borders) bleed into public `.editorial` pages — keep public layouts scoped under `.editorial`.
+7. **Bulk Action Cache Invalidation**: When implementing batch `update()` / `delete()` endpoints (`POST /admin/<resource>/bulk`), remember that Query Builder mass operations bypass Eloquent model observers — explicitly clear any public cache keys (e.g., `PublicSharedDataService`).
+
+---
+
+## 6. Adaptation Rules for React / Vue Projects
 
 1. Keep the **same responsive breakpoints** (`sm` 640px, `md` 768px, `lg` 1024px sidebar dock, `xl` 1280px 4-col KPI/filter grid) from `references/responsive-guidelines.md`.
 2. Keep the **same density and visual hierarchy** from `references/design-system.md` (use `tabular-nums` on numbers, `0px` radius + 1px hairlines in Sharp, zero card shadows in Sharp).

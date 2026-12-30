@@ -20,14 +20,23 @@ it without introducing parallel design systems or duplicate UI primitives.
 ## When to Activate
 
 Activate this skill whenever a task involves:
-- Creating or modifying admin pages under `resources/views/livewire/admin/`
-- Adding or updating admin routes in `routes/web.php` or navigation items in `resources/views/components/partials/admin-menu.blade.php`
-- Building admin CRUD tables, filter drawers, confirmation modals, forms, settings pages, or dashboard widgets
-- Styling or extending admin themes (`light`, `dark`, `sharp`, `sharp-dark`) in `resources/css/app.css` or `resources/css/sharp-theme.css`
+- Creating or modifying admin pages under `resources/js/pages/Admin/` (Vue 3 + Inertia + `shadcn-vue`) or `resources/views/livewire/admin/` (Livewire 4 SFC)
+- Adding or updating admin routes in `routes/web.php` or navigation items in `resources/js/components/AppSidebar.vue` / `resources/views/components/partials/admin-menu.blade.php`
+- Building admin CRUD tables, filter popovers/drawers, confirmation modals, forms, builders, settings pages, or dashboard widgets
+- Styling or extending admin themes (`light`, `dark`, `sharp`, `sharp-dark`) in `resources/css/app.css` or `resources/css/sharp-admin.css`
 
 ## 1. Mandatory Project Inspection (Before Coding)
 
-Before writing any admin code, inspect:
+First detect the stack (`resources/js/pages/Admin/` = **Vue 3 + Inertia + `shadcn-vue`**; `resources/views/livewire/admin/` = **Livewire 4 + MaryUI**).
+
+### In Vue 3 + Inertia + `shadcn-vue` projects (e.g. `newshub-pro`):
+1. `routes/web.php` (admin route group under `prefix('admin')->as('admin.')`).
+2. `resources/css/sharp-admin.css` (Sharp OKLCH tokens, `.sharp-card-surface`, `.sharp-filter-fields`, `.sharp-table-toolbar`, `.sharp-table-footer`, `.sharp-status-badge`, `.editorial` isolation).
+3. Shared admin primitives: `resources/js/components/shared/DataTable.vue`, `DataTableToolbar.vue`, `resources/js/components/Heading.vue`, `resources/js/components/Admin/StatusBadge.vue`, `resources/js/components/ui/data-table/DataTablePagination.vue`, and `resources/js/composables/useConfirm.ts`.
+4. A sibling admin page (e.g., `resources/js/pages/Admin/Comments/Index.vue`, `Advertisements/Index.vue`, `Media/Index.vue`, `Menus/Index.vue`).
+5. Read [references/framework-adaptation.md](references/framework-adaptation.md) for the complete Vue 3 / `shadcn-vue` / Reka UI rules and gotchas.
+
+### In Livewire 4 + MaryUI projects:
 1. `routes/web.php` (admin route group: `middleware(['auth', 'active.user', 'admin'])`, `prefix('admin')->as('admin.')`).
 2. `app/Providers/AppServiceProvider.php` and `app/View/Components/Admin/` to confirm existing MaryUI component overrides.
 3. `resources/views/components/` for custom admin components (`table/action-menu`, `table/action-item`, `settings/layout`, `admin-theme-switcher`, `partials/admin-menu`).
@@ -83,12 +92,17 @@ Never recreate components that already exist in `app/View/Components/Admin/` or 
 
 ## 6. Common Mistakes to Avoid
 
-- **Do not** use `bg-white`, `text-black`, or hardcoded grays—always use DaisyUI semantic classes (`bg-base-100`, `text-base-content`, etc.).
-- **Do not** hand-roll delete confirmation modals—use `<x-modal variant="danger" ... />`.
-- **Do not** build custom table search bars or filter pill bars outside `<x-table>`—name your Livewire properties to match `MaryTable`'s introspection contract (`$search`, `$showFilterModal`, `filter*`, `resetFilters`, `confirmBulkDelete`, `exportCsv`).
-- **Do not** render Chart.js canvases without `wire:ignore` and a reactive `wire:key` seed (e.g. `wire:key="chart-name-{{ $chartSeed }}"`), or Livewire morphing will destroy active chart instances.
-- **Do not** forget `$this->resetPage()` and `$this->selectedIds = []` when `$search`, `$perPage`, `$sortBy`, or filters change.
-- **Do not** skip permission checks inside Livewire methods—route middleware only protects initial GET navigation, not subsequent Livewire POST actions.
+- **Do not** use `bg-white`, `text-black`, or hardcoded grays (`zinc-*` / `gray-*`)—always use semantic classes (`bg-card`, `bg-background`, `text-foreground`, `text-muted-foreground`, `border-border` in `shadcn-vue`; `bg-base-100`, `text-base-content` in DaisyUI).
+- **Do not** hand-roll drawers (`fixed inset-0 ...`) or delete confirmation modals—use `<Sheet>` / `<Dialog>` + `useConfirm()` (Vue 3) or `<x-drawer>` / `<x-modal variant="danger">` (Livewire). Reserve confirmation modals strictly for destructive actions (delete/remove), not routine saves or approvals.
+- **Do not** render page subtitles under `<Heading>` or `<StatsHeader>` cards above CRUD tables in Vue 3 admin pages—keep page headers clean (`<Heading title="..." />`) and place filters inside `<DataTableToolbar>`'s Filter Popover with labeled full-width `<NativeSelect>` (`for`/`id`) controls.
+- **Do not** let right-aligned header badges collide with `<DialogContent>` / `<SheetContent>`'s built-in close (`×`) button—always use `pr-12` on `<DialogHeader>` / `<SheetHeader>`.
+- **Do not** use `p-0.5` + `h-7` for segmented List/Grid toggles next to `<DataTableToolbar>`'s `size-9` Filter button—use flush `h-9` + `w-9` segments with `border-input` and `size-4` icons.
+- **Do not** scope Sharp CSS table button resets (`thead th button`) to Reka UI checkboxes—always use `button:not([role='checkbox'])` and reset legacy `-ml-3` offsets.
+- **Do not** mix `@lucide/vue` and `lucide-vue-next` in the same Vue repo—standardize on `@lucide/vue` (`stroke-width: 1.75` in Sharp mode).
+- **Do not** leak admin Sharp styles into public `.editorial` layouts—scope admin overrides away from `.editorial`.
+- **Do not** build custom table search bars or filter pill bars outside `<x-table>` (Livewire) or `<DataTable>` + `<DataTableToolbar>` (Vue 3).
+- **Do not** render Chart.js canvases without `wire:ignore` and a reactive `wire:key` seed (Livewire), or forget `$this->resetPage()` / clearing row selection on filter/page changes.
+- **Do not** skip permission checks inside Livewire/controller mutating actions.
 
 ## 7. Supporting Documentation
 
