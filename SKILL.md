@@ -1,5 +1,5 @@
 ---
-name: admin-template-skill
+name: sharp-mary-admin
 description: >-
   Build, extend, and modify admin panel pages, CRUD tables, forms, modals,
   drawers, settings screens, and analytics dashboards using this project's
@@ -8,7 +8,7 @@ description: >-
   creating or editing admin views, routes, navigation, or admin UI components.
 ---
 
-# Admin Template Development Skill
+# Sharp Mary Admin — Development Skill
 
 This skill encodes the exact design system, component architecture, layout shell,
 and Livewire 4 Single-File Component (SFC) conventions of the existing admin
