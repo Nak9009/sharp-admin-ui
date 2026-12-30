@@ -1,18 +1,19 @@
-# Sharp Mary Admin (`sharp-mary-admin`)
+# Sharp Admin UI (`sharp-admin-ui`)
 
-A reusable **Agent Skill** for building, extending, and maintaining admin panels built with **Laravel 13**, **Livewire 4 Single-File Components (SFCs)**, **MaryUI**, **Tailwind CSS v4**, and **DaisyUI v5** — supporting both **Default** (`light` / `dark`) and **Sharp-Compact** (`sharp` / `sharp-dark`) dual-mode themes.
+A reusable **Agent Skill** for building, extending, and maintaining admin panels with the **Default** (`light` / `dark`) and **Sharp-Compact** (`sharp` / `sharp-dark`) dual-mode admin design system.
+
+- **Primary reference stack**: Laravel 13 + Livewire 4 Single-File Components (SFCs) + MaryUI + Tailwind CSS v4 + DaisyUI v5
+- **Cross-framework support**: Includes drop-in OKLCH tokens, 1:1 component mappings, and starter patterns for **React (`shadcn/ui`)** and **Vue 3 (`shadcn-vue`)** in `references/framework-adaptation.md`.
 
 ---
 
-## Requirements / Target Stack
+## Supported Stacks
 
-This skill is designed for projects using:
-- **PHP `^8.3`** & **Laravel `^13.0`** (or Laravel 12+ with Livewire 4 SFCs)
-- **Livewire `^4.0`** (Single-File Components in `resources/views/livewire/admin/`)
-- **MaryUI** (`robsontenorio/mary`, zero prefix) + custom `app/View/Components/Admin/Mary*.php` overrides
-- **Tailwind CSS `^4.2`** & **DaisyUI `^5.5`** (`light`, `dark`, `sharp`, `sharp-dark` themes)
-- **Spatie Laravel Permission** (`can:` middleware + `HasPermissionCheck` trait)
-- **Chart.js 4.4** for dashboard sparklines and analytics widgets
+| Stack | Support Level | Entrypoint |
+| --- | --- | --- |
+| **Laravel 13 + Livewire 4 SFC + MaryUI + DaisyUI v5** | Native / Primary | `SKILL.md` + all `references/`, `examples/`, `templates/` |
+| **React / Next.js + Tailwind CSS v4 + `shadcn/ui`** | Full Design System & Component Mapping | `references/framework-adaptation.md` + `references/design-system.md` |
+| **Vue 3 / Nuxt + Tailwind CSS v4 + `shadcn-vue`** | Full Design System & Component Mapping | `references/framework-adaptation.md` + `references/design-system.md` |
 
 ---
 
@@ -20,21 +21,21 @@ This skill is designed for projects using:
 
 ### 1. Skills CLI (Recommended — works across Antigravity, Claude Code, Cursor, Codex)
 ```bash
-npx skills add Nak9009/sharp-mary-admin
+npx skills add Nak9009/sharp-admin-ui
 ```
 
 ### 2. Workspace-Level Install (shared with your team via Git)
 ```bash
-git clone https://github.com/Nak9009/sharp-mary-admin.git .agents/skills/sharp-mary-admin
+git clone https://github.com/Nak9009/sharp-admin-ui.git .agents/skills/sharp-admin-ui
 ```
 
 ### 3. Global Install (reusable across all your local projects)
 ```bash
 # Antigravity
-git clone https://github.com/Nak9009/sharp-mary-admin.git ~/.gemini/config/skills/sharp-mary-admin
+git clone https://github.com/Nak9009/sharp-admin-ui.git ~/.gemini/config/skills/sharp-admin-ui
 
 # Universal Agent Skills directory
-git clone https://github.com/Nak9009/sharp-mary-admin.git ~/.agents/skills/sharp-mary-admin
+git clone https://github.com/Nak9009/sharp-admin-ui.git ~/.agents/skills/sharp-admin-ui
 ```
 
 ---
@@ -42,38 +43,34 @@ git clone https://github.com/Nak9009/sharp-mary-admin.git ~/.agents/skills/sharp
 ## How to Use
 
 ### Automatic Activation
-Once installed, AI coding agents read the `name` and `description` in `SKILL.md` and automatically activate `sharp-mary-admin` whenever you ask to build or modify admin pages, CRUD tables, forms, modals, drawers, settings screens, or dashboards.
+Once installed, AI coding agents read `SKILL.md` frontmatter and automatically activate `sharp-admin-ui` when you ask to build or modify admin pages, CRUD tables, forms, modals, drawers, settings screens, or dashboards.
 
 ### Explicit Invocation
-If you want to force the agent to follow the skill strictly, mention it by name in your prompt:
-
-> *"Using the `sharp-mary-admin` skill, create a new Admin CRUD module for Podcasts..."*
+Mention `sharp-admin-ui` directly in your prompt to enforce the design system strictly:
 
 ### Ready-to-Use Prompt Examples
 
-**1. Build a Full CRUD Index Page**
-> Using `sharp-mary-admin`, build an admin CRUD index page for `Podcasts` at `resources/views/livewire/admin/podcasts/index.blade.php` with search, status/date filter drawer, bulk delete, CSV export, row action menu, and danger confirmation modal. Register the route and add it to the sidebar menu.
+**Laravel + Livewire 4 + MaryUI (CRUD Page)**
+> Using `sharp-admin-ui`, build an admin CRUD index page for `Podcasts` at `resources/views/livewire/admin/podcasts/index.blade.php` with search, status/date filter drawer, bulk delete, CSV export, row action menu, and danger confirmation modal. Register the route and add it to the sidebar menu.
 
-**2. Build a Create / Edit Form Page**
-> Using `sharp-mary-admin`, create `admin/podcasts/create.blade.php` using the 2:1 split `.fmp-widget-card` layout with a sticky right sidebar for cover image upload (`FileHelper`), visibility toggle, validation, toast feedback, and `spinner` submit state.
+**Laravel + Livewire 4 + MaryUI (Create / Edit Form)**
+> Using `sharp-admin-ui`, create `admin/podcasts/create.blade.php` using the 2:1 split `.fmp-widget-card` layout with a sticky right sidebar for cover upload, visibility toggle, validation, toast feedback, and `spinner` submit state.
 
-**3. Add a Dashboard Analytics Widget**
-> Using `sharp-mary-admin`, add a new KPI sparkline card and a `comparison-area` Chart.js widget to the admin dashboard that reacts to the date range filter and switches cleanly between `light`, `dark`, `sharp`, and `sharp-dark` themes.
+**React + `shadcn/ui`**
+> Using `sharp-admin-ui` (`references/framework-adaptation.md`), add the `light`, `dark`, `sharp`, and `sharp-dark` OKLCH themes to `globals.css` and build a Users CRUD page using TanStack Table, `Sheet` filter drawer, `DropdownMenu` row actions, and centered danger `AlertDialog`.
 
-**4. Add a Settings Screen**
-> Using `sharp-mary-admin`, add a new `Webhooks` settings page using `<x-settings.layout>` with permission checks and toast notifications.
+**Vue 3 + `shadcn-vue`**
+> Using `sharp-admin-ui` (`references/framework-adaptation.md`), build a 2:1 split Create Product form page in Vue 3 + `shadcn-vue` matching the Sharp-Compact design system with sticky sidebar actions and `vue-sonner` toast feedback.
 
-**5. Audit or Refactor an Existing Admin Page**
-> Using `sharp-mary-admin`, audit `resources/views/livewire/admin/genres/index.blade.php` for Sharp-Compact theme compatibility, dark mode tokens, responsive mobile columns, and `MaryTable` toolbar conventions.
+**Dashboard Analytics**
+> Using `sharp-admin-ui`, add a 4-column KPI sparkline row and a `comparison-area` chart widget that reacts to the date range filter and switches cleanly across `light`, `dark`, `sharp`, and `sharp-dark`.
 
 ---
 
-## How It Works (Progressive Disclosure)
-
-AI agents load `SKILL.md` first for concise, mandatory rules, and then read only the specific reference, example, or template needed for your task:
+## Structure (Progressive Disclosure)
 
 ```text
-sharp-mary-admin/
+sharp-admin-ui/
 ├── SKILL.md                          # Core rules, reuse matrix & workflow (loaded first)
 ├── references/
 │   ├── design-system.md              # OKLCH color tokens, typography, spacing, states
@@ -83,7 +80,8 @@ sharp-mary-admin/
 │   ├── table-guidelines.md           # MaryTable auto-introspection, filters, bulk, CSV
 │   ├── dashboard-guidelines.md       # KPI sparklines & Chart.js widgets
 │   ├── responsive-guidelines.md      # Breakpoints & mobile adaptation
-│   └── coding-conventions.md         # Livewire 4 SFCs, routing, permissions, CSS prefixing
+│   ├── coding-conventions.md         # Livewire 4 SFCs, routing, permissions, CSS prefixing
+│   └── framework-adaptation.md       # React (shadcn/ui) & Vue 3 (shadcn-vue) adaptation
 ├── examples/
 │   ├── dashboard-example.md          # Complete dashboard SFC example
 │   ├── crud-page-example.md          # Complete CRUD index SFC example

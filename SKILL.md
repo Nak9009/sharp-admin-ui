@@ -1,14 +1,16 @@
 ---
-name: sharp-mary-admin
+name: sharp-admin-ui
 description: >-
   Build, extend, and modify admin panel pages, CRUD tables, forms, modals,
-  drawers, settings screens, and analytics dashboards using this project's
-  Laravel 13 + Livewire 4 SFC + MaryUI + Tailwind CSS v4 + DaisyUI v5 admin
-  template (Default and Sharp-Compact dual-mode themes). Activate whenever
-  creating or editing admin views, routes, navigation, or admin UI components.
+  drawers, settings screens, and analytics dashboards using the Default and
+  Sharp-Compact dual-mode admin design system. Primary implementation targets
+  Laravel 13 + Livewire 4 SFC + MaryUI + Tailwind CSS v4 + DaisyUI v5, with
+  adaptation patterns for React (shadcn/ui) and Vue 3 (shadcn-vue). Activate
+  whenever creating or editing admin views, routes, navigation, or admin UI
+  components.
 ---
 
-# Sharp Mary Admin — Development Skill
+# Sharp Admin UI — Development Skill
 
 This skill encodes the exact design system, component architecture, layout shell,
 and Livewire 4 Single-File Component (SFC) conventions of the existing admin
@@ -99,6 +101,7 @@ Read the relevant reference file when working on a specific area:
 - **KPI cards, sparklines & Chart.js widgets**: [references/dashboard-guidelines.md](references/dashboard-guidelines.md)
 - **Breakpoints & mobile adaptation**: [references/responsive-guidelines.md](references/responsive-guidelines.md)
 - **Livewire 4 SFC, routing, permissions & coding style**: [references/coding-conventions.md](references/coding-conventions.md)
+- **React (`shadcn/ui`) & Vue 3 (`shadcn-vue`) adaptation**: [references/framework-adaptation.md](references/framework-adaptation.md)
 
 **Implementation Examples & Starter Templates**:
 - [examples/dashboard-example.md](examples/dashboard-example.md)
